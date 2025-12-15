@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<div style="width: 100%; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e0e0e0;">
+<div style="background: linear-gradient(90deg, #dd3627, #c22227); padding: 20px; text-align: center;"><img alt="Logo Fastnet Telecom" src="https://lh3.googleusercontent.com/d/1uD19Ne-GTmhgBC0swzwyOSZ30mmmflCS" style="max-width: 150px; text-align: left;" /></div>
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Calculadora de Desconto Proporcional – RGC</title>
+</head>
+<body>
+
+  <div class="card">
+      <h1>Calculadora de Multa de Fidelidade</h1>
+      <p>Ferramenta interna para cálculo proporcional de multa conforme o RGC (Anatel).</p>
+
+      <label>Valor total da multa (R$)</label>
+      <input type="number" id="valorMulta" step="0.01" placeholder="Ex: 300">
+
+      <label>Período total de fidelidade (meses)</label>
+      <input type="number" id="periodoTotal" placeholder="Ex: 12">
+
+      <label>Período restante da fidelidade (meses)</label>
+      <input type="number" id="periodoRestante" placeholder="Ex: 5">
+
+      <button onclick="calcularMulta()">Calcular multa proporcional</button>
+
+      <div class="resultado" id="resultado" style="display:none;"></div>
+
+      <label>Explicação para uso do atendente</label>
+      <textarea id="explicacao" readonly></textarea>
+
+      <div class="obs">
+        ⚠️ Uso interno. O cálculo considera multa proporcional ao período restante, conforme exigido pela Anatel.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /*
+    ORIENTAÇÕES AO ATENDENTE:
+    1) A multa nunca pode ser cobrada de forma integral se parte da fidelidade já foi cumprida.
+    2) Utilize sempre os meses restantes reais do contrato.
+    3) Em planos combo, a multa geralmente está vinculada ao benefício concedido (ex: instalação gratuita)
+       ou ao serviço de internet (SCM), conforme contrato.
+    4) Este cálculo atende ao RGC e evita cobrança abusiva.
+  */
+  function calcularMulta() {
+    const valorMulta = parseFloat(document.getElementById('valorMulta').value);
+    const periodoTotal = parseFloat(document.getElementById('periodoTotal').value);
+    const periodoRestante = parseFloat(document.getElementById('periodoRestante').value);
+
+    const resultado = document.getElementById('resultado');
+
+    if (isNaN(valorMulta) || isNaN(periodoTotal) || isNaN(periodoRestante) || periodoRestante > periodoTotal) {
+      resultado.style.display = 'block';
+      resultado.innerHTML = '❌ Verifique os valores informados.';
+      return;
+    }
+
+    const multaProporcional = (valorMulta / periodoTotal) * periodoRestante;
+
+    resultado.style.display = 'block';
+    resultado.innerHTML = `
+      <p><strong>Valor total da multa:</strong> R$ ${valorMulta.toFixed(2)}</p>
+      <p><strong>Fidelidade total:</strong> ${periodoTotal} meses</p>
+      <p><strong>Período restante:</strong> ${periodoRestante} meses</p>
+      <p><strong>Multa proporcional:</strong> R$ ${multaProporcional.toFixed(2)}</p>
+    `;
+
+    const explicacao = `A multa por fidelidade deve ser cobrada de forma proporcional, conforme o Regulamento Geral de Direitos do Consumidor (RGC – Anatel).
+
+Neste caso, o contrato possui ${periodoTotal} meses de fidelidade, restando ${periodoRestante} meses para o término.
+
+O valor total da multa é rateado pelo período total do contrato e aplicado apenas sobre o tempo restante, resultando em uma multa proporcional de R$ ${multaProporcional.toFixed(2)}.
+
+Esse procedimento evita cobrança indevida e está em conformidade com as regras regulatórias.`;
+
+    document.getElementById('explicacao').value = explicacao;
+  }
+</script>
+
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f4f6f8;
+    padding: 12px;
+    color: #333;
+  }
+
+  .page-wrapper {
+    display: flex;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+}
+
+  .header {
+    width: 100%;
+    max-width: 600px;
+    background: linear-gradient(90deg, #dd3627, #c22227);
+    padding: 20px;
+    text-align: center;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .header img {
+    max-width: 150px;
+    width: 100%;
+    height: auto;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 600px;
+    background: #fff;
+    padding: 16px;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  h1 { font-size: 18px; margin-bottom: 8px; }
+  p, label { font-size: 13px; }
+
+  input, textarea, button {
+    width: 100%;
+    margin-top: 6px;
+    padding: 12px;
+    font-size: 14px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+  }
+
+  textarea { min-height: 140px; }
+
+  button {
+    margin-top: 18px;
+    background: #d32f2f;
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .resultado {
+    margin-top: 16px;
+    background: #fafafa;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+  }
+
+  .obs {
+    margin-top: 12px;
+    font-size: 11px;
+    color: #777;
+  }
+
+  @media (min-width: 768px) {
+    body { padding: 32px; }
+
+    .container {
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+    }
+
+    .header {
+      border-radius: 12px 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      border-radius: 0 12px 12px 0;
+    }
+
+    h1 { font-size: 20px; }
+    p, label { font-size: 14px; }
+}
+    h1 { font-size: 20px; }
+    p, label { font-size: 14px; }
+  }
+</style>
+
+</body>
+</html>
